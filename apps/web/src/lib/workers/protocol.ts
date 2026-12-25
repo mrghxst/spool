@@ -25,12 +25,14 @@ export type StartJob = {
 
 export type ToCoordinator =
   | { type: 'init'; netCount: number }
+  | { type: 'articles'; id: string; jobId: string; idx: number }
   | { type: 'parse'; id: string; name: string; bytes: ArrayBuffer }
   | { type: 'test-provider'; id: string; provider: Provider; relay: string }
   | { type: 'start'; job: StartJob }
   | { type: 'cancel'; jobId: string };
 
 export type FromCoordinator =
+  | { type: 'articles'; id: string; ids: string[] }
   | { type: 'parsed'; id: string; summary?: JobSummary; error?: string }
   | { type: 'test-result'; id: string; ok: boolean; message: string; code?: number }
   | { type: 'progress'; progress: Progress }
@@ -74,6 +76,7 @@ export type FromNet =
       crcOk: boolean;
       name: string;
       fileSize: number;
+      data?: ArrayBuffer;
     }
   | { type: 'missing'; connId: number; segId: number };
 

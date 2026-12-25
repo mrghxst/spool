@@ -52,7 +52,7 @@ export class Client {
     this.workers.push(writer, post);
     this.coordinator.onmessage = (e: MessageEvent<FromCoordinator>) => {
       const msg = e.data;
-      if ((msg.type === 'parsed' || msg.type === 'test-result') && this.waiting.has(msg.id)) {
+      if ((msg.type === 'articles' || msg.type === 'parsed' || msg.type === 'test-result') && this.waiting.has(msg.id)) {
         this.waiting.get(msg.id)!(msg);
         this.waiting.delete(msg.id);
         return;
@@ -75,6 +75,12 @@ export class Client {
   listen(l: CoordinatorListener): () => void {
     this.listeners.add(l);
     return () => this.listeners.delete(l);
+  }
+
+  async articles(jobId: string, idx: number) {
+    const id = crypto.randomUUID();
+    const result = await this.call(id, { type: 'articles', id, jobId, idx });
+    return result.type === 'articles' ? result.ids : [];
   }
 
   async parse(file: File): Promise<JobSummary> {

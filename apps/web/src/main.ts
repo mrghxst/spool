@@ -1,7 +1,7 @@
 import { mount } from 'svelte';
 import './app.css';
 import App from './App.svelte';
-import { app, E2E } from './lib/state.svelte';
+import { app } from './lib/state.svelte';
 
 mount(App, { target: document.getElementById('app')! });
 
@@ -14,7 +14,7 @@ launchQueue?.setConsumer(async (params) => {
   if (handle) await app.openNzb(await handle.getFile());
 });
 
-if ('serviceWorker' in navigator && import.meta.env.PROD && !E2E) {
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });

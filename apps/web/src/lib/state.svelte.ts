@@ -99,7 +99,7 @@ function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-function decodeTestCa(): Uint8Array | null {
+export function decodeTestCa(): Uint8Array | null {
   if (!E2E) return null;
   const raw = (window as unknown as { __SPOOL_TEST_CA__?: string }).__SPOOL_TEST_CA__;
   if (!raw) return null;
@@ -134,6 +134,10 @@ class AppState {
 
   get activeJob(): JobEntry | null {
     return this.jobs.find((j) => j.status === 'running') ?? null;
+  }
+
+  articles(jobId: string, idx: number) {
+    return this.getClient().articles(jobId, idx);
   }
 
   private getClient(): Client {

@@ -39,6 +39,8 @@ fn is_chacha(s: CipherSuite) -> bool {
 
 /// The ring provider with ChaCha20-Poly1305 suites ordered first.
 pub fn provider() -> CryptoProvider {
+    // ring supports our wasm32-unknown-unknown browser target.
+    #[allow(deprecated)]
     let mut p = rustls::crypto::ring::default_provider();
     // Stable sort keeps the TLS 1.3 before 1.2 order within each group.
     p.cipher_suites.sort_by_key(|s| !is_chacha(s.suite()));

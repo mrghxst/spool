@@ -29,6 +29,21 @@ Drop an `.nzb` file on the page, or click **Choose file**. Spool lists the
 files in it. PAR2 recovery volumes are left unticked: Spool fetches only as
 many as a repair needs. Click **Download**.
 
+### Watch a video
+
+Choose **Stream** beside an MP4, M4V, WebM or MKV file. Use the timeline or
+the ten-second buttons to seek. **Files** switches videos from the same NZB.
+**Back** closes the stream and keeps your download selection.
+
+Spool requests articles as needed, checks them and buffers them in memory on
+this device. The relay only forwards encrypted traffic. Seeking may use more
+provider data. Streaming needs a service worker and an idle download queue.
+
+Your browser decodes the original tracks. MKV in particular may have missing
+audio or fail to play in Firefox or Safari. Try desktop Edge or Chrome, or
+download and open the file locally. Archived, obfuscated or damaged videos
+may need a full download for extraction, renaming or repair.
+
 ## 3. Choose a folder
 
 In Chrome, Edge, Brave, Opera and Arc, Spool asks for a folder the first time

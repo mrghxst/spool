@@ -60,11 +60,16 @@ if command -v rar >/dev/null; then
   echo "rar fixtures created"
 fi
 
+mkdir -p "$W/fixtures/video"
+ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 25 -c:v libvpx -b:v 400k -g 15 "$W/fixtures/video/01.webm"
+ffmpeg -loglevel error -i "$W/fixtures/video/01.webm" -c copy "$W/fixtures/video/02.mkv"
+
 # mock-nntp config: one job per fixture folder, four providers.
 python3 - "$W" <<'PY'
 import json, os, sys
 W = os.path.abspath(sys.argv[1])
 jobs = [
+    {"name": "video", "dir": f"{W}/fixtures/video", "options": {"article_size": 65536}},
     {"name": "clean", "dir": f"{W}/fixtures/clean"},
     {"name": "backup", "dir": f"{W}/fixtures/backup"},
     {"name": "repair", "dir": f"{W}/fixtures/repair", "options": {"obfuscate": True}},

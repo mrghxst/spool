@@ -1,6 +1,7 @@
 <script lang="ts">
   import { formatBytes, plural } from '../core/format';
   import { app, canPickFolder } from '../state.svelte';
+  import Player from './Player.svelte';
   import type { JobSummary } from '../types';
 
   let { summary }: { summary: JobSummary } = $props();
@@ -13,6 +14,8 @@
   };
 
   const choosable = $derived(summary.files.filter((f) => f.kind !== 'par2vol'));
+  const videos = $derived(choosable.filter(f => f.segments && /\.(mp4|m4v|webm|mkv)$/i.test(f.name)));
+  let playing = $state<number | null>(null);
   const recovery = $derived(summary.files.filter((f) => f.kind === 'par2vol'));
   const selected = $derived(new Set(app.pendingSelected));
   const selectedBytes = $derived(
@@ -61,13 +64,22 @@
             />
             <span class="name mono">{f.name}</span>
           </label>
-          <span class="kind small muted">{kindLabel[f.kind]}</span>
+          {#if videos.includes(f)}
+            <button class="btn play" disabled={!app.hasProviders || !!app.activeJob}
+              aria-label={`Stream ${f.name}`} onclick={() => playing = f.idx}>▷ Stream</button>
+          {:else}
+            <span class="kind small muted">{kindLabel[f.kind]}</span>
+          {/if}
           <span class="size small muted mono">{formatBytes(f.bytes)}</span>
         </li>
       {/each}
     </ul>
   </div>
 
+  {#if videos.length && app.activeJob}<p class="small muted">Streaming is available when the download finishes.</p>{/if}
+  {#if playing !== null}
+    {#key summary.id}<Player jobId={summary.id} {videos} initial={playing} close={() => playing = null} />{/key}
+  {/if}
   <div class="actions">
     <button class="btn" onclick={() => app.discardPending()}>Discard</button>
     <button class="btn primary" disabled={app.pendingSelected.length === 0 || !app.hasProviders} onclick={() => app.download()}>
@@ -146,6 +158,8 @@
     li {
       grid-template-columns: 1fr auto;
     }
+    .play + .size { grid-column: 1; grid-row: 2; text-align: left; }
+    .play { grid-row: 1 / 3; grid-column: 2; }
     .kind {
       display: none;
     }

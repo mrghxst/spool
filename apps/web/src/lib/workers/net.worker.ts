@@ -27,7 +27,7 @@ let testCa: Uint8Array | null = null;
 const conns = new Map<number, Live>();
 
 function toCoord(msg: FromNet) {
-  coord?.postMessage(msg);
+  coord?.postMessage(msg, msg.type === 'segment' && msg.data ? [msg.data] : []);
 }
 
 function toWriter(msg: ToWriter, transfer: Transferable[] = []) {
@@ -106,7 +106,7 @@ function drain(id: number, live: Live) {
         const fileIdx = live.files.get(ev.segId) ?? -1;
         live.files.delete(ev.segId);
         const bytes = ev.data.length;
-        if (ev.crcOk && bytes > 0 && fileIdx >= 0) {
+        if (writer && ev.crcOk && bytes > 0 && fileIdx >= 0) {
           const buf = ev.data.buffer as ArrayBuffer;
           toWriter(
             { type: 'write', fileIdx, segId: ev.segId, offset: ev.begin, data: buf },
@@ -123,6 +123,7 @@ function drain(id: number, live: Live) {
           crcOk: ev.crcOk && bytes > 0,
           name: ev.name,
           fileSize: ev.fileSize,
+          data: !writer && ev.crcOk ? ev.data.buffer as ArrayBuffer : undefined,
         });
         break;
       }

@@ -112,7 +112,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-bindgen@0.2.129
-      - run: sudo apt-get update && sudo apt-get install -y par2 p7zip-full
+      - run: sudo apt-get update && sudo apt-get install -y par2 p7zip-full ffmpeg
       - uses: ./.github/actions/binaryen
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7

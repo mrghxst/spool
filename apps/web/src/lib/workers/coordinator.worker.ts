@@ -1070,6 +1070,9 @@ self.onmessage = (e: MessageEvent) => {
     }
     case 'init':
       break;
+    case 'articles':
+      ui({ type: 'articles', id: msg.id, ids: parsed.get(msg.jobId)?.files[msg.idx]?.segments.map(s => s[2]) ?? [] });
+      break;
     case 'parse':
       void parse(msg.id, msg.name, msg.bytes);
       break;
