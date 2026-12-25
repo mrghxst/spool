@@ -101,8 +101,7 @@ export async function stream(ids: string[], extension: string, providers: Provid
       signal.throwIfAborted();
       if (!pools.has(provider)) pools.set(provider, pool(provider, relay, testCa));
       try {
-        const part = await pools.get(provider)!.request(ids[i]);
-        return part;
+        return await pools.get(provider)!.request(ids[i]);
       } catch (e) {
         if (provider === providers.at(-1)) throw e;
       }

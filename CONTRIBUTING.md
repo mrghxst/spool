@@ -10,7 +10,7 @@ discuss larger changes before writing them.
 - `wasm-bindgen-cli` 0.2.129 (must match the `wasm-bindgen` crate) and
   binaryen's `wasm-opt`
 - Node 22 and pnpm 10
-- For the E2E tests: `par2` and `7z`
+- For the E2E tests: `par2`, `7z` and `ffmpeg` with libvpx
 
 ```sh
 pnpm install

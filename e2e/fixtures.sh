@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generates E2E fixture jobs into e2e/.work/fixtures/<job>/ and the
-# mock-nntp config. Needs python3, par2 and 7z; rar is optional.
+# mock-nntp config. Needs python3, par2, 7z and ffmpeg. rar is optional.
 set -euo pipefail
 cd "$(dirname "$0")"
 W=.work
@@ -63,6 +63,7 @@ fi
 mkdir -p "$W/fixtures/video"
 ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 25 -c:v libvpx -b:v 400k -g 15 "$W/fixtures/video/01.webm"
 ffmpeg -loglevel error -i "$W/fixtures/video/01.webm" -c copy "$W/fixtures/video/02.mkv"
+ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 8 -c:v libvpx-vp9 -speed 8 -threads 2 "$W/fixtures/video/03.mp4"
 
 # mock-nntp config: one job per fixture folder, four providers.
 python3 - "$W" <<'PY'

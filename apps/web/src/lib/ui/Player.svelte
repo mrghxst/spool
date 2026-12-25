@@ -20,12 +20,15 @@
   const chromium = /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent);
 
   onMount(() => {
-    dialog.showModal();
+    const modal = dialog;
+    const media = video;
+    modal.showModal();
     void play(index);
     return () => {
       session?.abort();
-      video?.pause();
-      dialog.close();
+      media.removeAttribute('src');
+      media.load();
+      modal.close();
     };
   });
 

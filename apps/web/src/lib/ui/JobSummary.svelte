@@ -77,8 +77,11 @@
   </div>
 
   {#if videos.length && app.activeJob}<p class="small muted">Streaming is available when the download finishes.</p>{/if}
+  {#if videos.some(f => /\.mkv$/i.test(f.name)) && !/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent)}
+    <p class="small muted">MKV may not play in Firefox or Safari. Try desktop Edge or Chrome.</p>
+  {/if}
   {#if playing !== null}
-    {#key summary.id}<Player jobId={summary.id} {videos} initial={playing} close={() => playing = null} />{/key}
+    <Player jobId={summary.id} {videos} initial={playing} close={() => playing = null} />
   {/if}
   <div class="actions">
     <button class="btn" onclick={() => app.discardPending()}>Discard</button>

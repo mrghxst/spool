@@ -66,6 +66,8 @@ Details in [docs/privacy.md](docs/privacy.md).
   next provider; backup providers connect only when needed.
 - PAR2 verification and repair, with only as many recovery files downloaded
   as the repair needs. Obfuscated file names are restored from PAR2.
+- Direct playback of standalone MP4, M4V, WebM and MKV files with seeking
+  and file switching. The browser must support the original codecs.
 - Extraction of RAR (including multi-volume), 7z (including split
   `.7z.001`) and zip, then cleanup of the parts.
 - Writes straight into a folder you choose (Chromium browsers), with segments
@@ -200,7 +202,7 @@ pnpm dev               # the app on http://localhost:5173
 pnpm --filter @spool/docs dev  # the documentation site
 cargo test --workspace # engine, relay and mock server tests
 pnpm test              # web unit tests
-pnpm e2e               # Playwright against mock-nntp and the relay (needs par2, 7z)
+pnpm e2e               # Playwright against mock-nntp and the relay (needs par2, 7z, ffmpeg)
 ```
 
 `bash e2e/run.sh --serve` starts the mock providers, a relay and a test build

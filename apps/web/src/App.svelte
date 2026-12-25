@@ -66,7 +66,7 @@
 
 <main>
   {#if app.pending}
-    <JobSummary summary={app.pending} />
+    {#key app.pending.id}<JobSummary summary={app.pending} />{/key}
   {/if}
   {#each app.jobs as job (job.id)}
     <JobView {job} />
