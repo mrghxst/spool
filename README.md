@@ -16,24 +16,24 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
-    <img src="docs/assets/hero-light.png" alt="A download in progress: speed, time left, and a grid with one square per article, some from a backup provider and two missing." width="880" />
+    <img src="docs/assets/hero-light.png" alt="A download in progress: speed, time left, and a grid with one square per article, some from a backup provider." width="880" />
   </picture>
 </p>
 
-Spool downloads files from an `.nzb` straight onto your computer with nothing
-to install. Add your Usenet provider, drop in an `.nzb`, pick a folder, and
-get the finished files. Downloading, yEnc decoding, PAR2 verification and
-repair, and extraction all happen in the browser tab.
+Spool is a Usenet client that runs in a web page. Add your provider, drop in
+an `.nzb`, pick a folder, and it downloads, repairs and unpacks the files into
+it. Videos that aren't packed in an archive can also play right away, without
+downloading them first.
 
 **[Open Spool](https://spool.itsanon.com)** · [Documentation](https://mrghxst.github.io/spool/)
 
 ## How it works
 
-Browsers can't open TCP connections, so a tiny relay forwards WebSocket
-traffic to your provider's server. TLS runs inside the browser and ends at
-the provider: the relay only ever handles encrypted bytes, so it can't read
-your password or what you download. You can run your own relay with one
-`docker run`.
+Web pages can't open TCP connections, so Spool needs a small relay that passes
+WebSocket traffic on to your provider. The TLS session starts in your browser
+and ends at the provider. The relay sees encrypted bytes and can't read your
+password or your files. yEnc decoding, PAR2 repair, extraction and video
+playback all happen in the tab.
 
 ```mermaid
 flowchart LR
@@ -61,28 +61,28 @@ Details in [docs/privacy.md](docs/privacy.md).
 
 ## Features
 
-- Nothing to install: works on locked-down laptops, including school ones.
-- Several providers in priority order. Missing articles are retried on the
-  next provider; backup providers connect only when needed.
-- PAR2 verification and repair, with only as many recovery files downloaded
-  as the repair needs. Obfuscated file names are restored from PAR2.
-- Direct playback of standalone MP4, M4V, WebM and MKV files with seeking
-  and file switching. The browser must support the original codecs.
-- Extraction of RAR (including multi-volume), 7z (including split
-  `.7z.001`) and zip, then cleanup of the parts.
-- Writes straight into a folder you choose (Chromium browsers), with segments
-  written in place so large files never sit in memory.
-- A segment grid that shows every article: done, from a backup, missing, or
+- Plays MP4, M4V, WebM and MKV files straight from the NZB. The player seeks,
+  switches between the videos in the NZB, and lets you pick the audio track
+  and text subtitles.
+- Uses several providers in order of priority. If one is missing an article,
+  the next one is asked. Backup providers connect only when they're needed.
+- Checks and repairs downloads with PAR2, fetching only as many recovery files
+  as the repair takes. Obfuscated file names are restored too.
+- Extracts RAR (including multi-volume), 7z (including `.7z.001`) and zip, then
+  deletes the archive parts.
+- Writes into a folder you choose in Chromium browsers. Each article goes
+  straight to its place on disk, so large files don't fill up memory.
+- Shows every article as a square in a grid: done, from a backup, missing or
   repaired.
-- Light and dark themes, keyboard friendly, works down to phone width.
-- Installable as an app that opens `.nzb` files.
-- No accounts, analytics or third-party requests. "Remember on this device"
-  can be turned off for shared computers.
+- Has light and dark themes, works with a keyboard and fits on a phone.
+- Can be installed as an app that opens `.nzb` files.
+- Has no accounts or analytics and makes no third-party requests. On a shared
+  computer, turn off "Remember on this device".
 
 ## Run your own relay
 
-A relay on your own computer is the fastest option: downloads go straight
-from your provider to your computer, with no server in between.
+A relay on your own computer is the fastest option, because downloads then go
+straight from your provider to you.
 
 **Windows or macOS:** download `spool-relay-windows-amd64.exe` (or
 `spool-relay-macos-arm64` / `-amd64`) from the
@@ -99,9 +99,9 @@ docker run -d --name spool-relay --restart unless-stopped -p 8080:8080 ghcr.io/m
 ```
 
 Then open Settings in Spool and set the relay to `ws://localhost:8080`.
-Browsers allow `ws://localhost` from an https page, but not `ws://` to
-another machine: a relay on a home server or NAS needs HTTPS in front of it
-([how](docs/self-hosting.md#on-a-home-server-or-nas)).
+An https page may connect to `ws://localhost` but not to `ws://` on another
+machine, so a relay on a home server or NAS needs HTTPS in front of it
+([how to set that up](docs/self-hosting.md#on-a-home-server-or-nas)).
 
 To serve it to others with HTTPS, use Docker Compose with Caddy:
 
@@ -130,65 +130,36 @@ relay.example.com {
 }
 ```
 
-The full five-minute VPS guide, including DNS and options, is in
+The VPS guide, with DNS and all options, is in
 [docs/self-hosting.md](docs/self-hosting.md). Binaries for Windows, macOS and
 Linux are on the [releases page](https://github.com/mrghxst/spool/releases).
 
 ## Host the app yourself
 
 The app is static files. [spool.itsanon.com](https://spool.itsanon.com) runs
-on Cloudflare Workers, built from this repo. To do the same, connect the repo in Workers Builds with build command
-`pnpm run build` and deploy command `npx wrangler deploy`; the build fetches
+on Cloudflare Workers, built from this repo. To do the same, connect the repo
+in Workers Builds with build command `pnpm run build` and deploy command
+`npx wrangler deploy`; the build fetches
 the Rust toolchain on Cloudflare's builder (about a minute) and
 [wrangler.jsonc](wrangler.jsonc) serves `apps/web/dist`. Any other static host
 works with the contents of `apps/web/dist` after `pnpm build`.
 
 ## Browser support
 
-| Browser | Support |
-| --- | --- |
-| Chrome, Edge, Brave, Opera, Arc (Chromium) | Full: files are written into the folder you choose |
-| Firefox, Safari | Downloads work; files are kept in browser storage until you click **Save files** |
+| Browser | Downloads | Video |
+| --- | --- | --- |
+| Chrome, Edge, Brave, Opera, Arc | Written into the folder you choose | MP4, WebM and MKV |
+| Firefox, Safari | Kept in browser storage until you click **Save files** | MP4 and WebM. MKV may not play |
 
-Needs a browser from 2023 or later (WebAssembly SIMD, module workers, the
+You need a browser from 2023 or later (WebAssembly SIMD, module workers, the
 origin private file system).
 
-## FAQ
+Spool doesn't convert video, so a file plays only if your browser has the
+codecs. Most browsers can't decode Dolby or DTS sound, for example. The player
+tells you when that's the problem, and you can still download the file.
 
-**Why is there a relay at all?** Web pages can't open raw TCP connections.
-The relay turns a WebSocket into a TCP connection and nothing more. The
-browser does the TLS handshake with your provider through it, so the relay
-sees only encrypted bytes. The relay also refuses any connection that doesn't
-start with a TLS handshake.
-
-**Can the relay operator see my password?** No. Your login happens inside
-the TLS session between your browser and the provider.
-
-**Which providers work?** Any provider with TLS on port 563 or 443. The
-public relay allows a list of common provider domains; your own relay can
-allow anything (`SPOOL_ALLOW=*`).
-
-**Does all my download traffic go through someone's server?** Only if you
-use a relay on another machine. Browsers can't open connections to Usenet
-servers themselves, so something has to turn a WebSocket into a TCP
-connection. Run the relay on your own computer (above) and nothing else is in
-the path: the bytes go from your provider to the relay on your machine and
-into the tab. A relay on your home server is just as fast over your LAN. The
-public relay is for computers where you can't run anything.
-
-**How fast is it?** On a desktop, against a fast relay, about 65 to 75 MB/s
-in Chromium. Your connection and your relay's are usually the limit. See
-[docs/decisions.md](docs/decisions.md#performance).
-
-**Can I close the tab mid-download?** Not yet. A download needs the tab to
-stay open; Spool asks before you leave.
-
-**Encrypted archives?** Spool can't decrypt RAR or encrypted 7z/zip in the
-browser. It keeps the archive files and shows the password from the NZB, so
-you can extract them with a desktop tool.
-
-**Where are my settings stored?** In this browser's IndexedDB, and only if
-"Remember on this device" is on. Settings has "Forget everything".
+There's more in the [guide](https://mrghxst.github.io/spool/guide) and the
+[FAQ](https://mrghxst.github.io/spool/faq).
 
 ## Development
 
@@ -226,7 +197,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 [MIT](LICENSE). The bundled libarchive, liblzma, zlib and bzip2 are under their
 own permissive licenses ([list](apps/web/src/lib/archive/vendor/LICENSES.md)),
-and the Geist fonts under the SIL Open Font License.
+the Geist fonts under the SIL Open Font License, and the player's icons are from
+[Lucide](https://lucide.dev) (ISC).
 
 Spool is an NNTP client. You are responsible for what you download and for
 following your provider's terms.

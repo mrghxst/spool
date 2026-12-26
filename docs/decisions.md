@@ -101,6 +101,17 @@ reason is recorded here.
 - **Queued jobs.** Jobs run one at a time; dropping another NZB while one runs
   queues it.
 
+- **Audio tracks are hidden, not remuxed.** Chromium and Firefox don't offer
+  the `audioTracks` API by default. Rebuilding the stream for Media Source
+  Extensions would need a muxer and a second buffer to manage. Instead, an
+  unwanted MKV track gets the unused track type `0x10` and an unwanted MP4
+  `trak` box becomes `free`; a chosen MP4 track that was marked disabled is
+  enabled. The file keeps its length, so ranges and seek tables stay valid.
+  The cost is that switching tracks reopens the video, which takes a moment.
+- **No audio decoder.** Dolby and DTS tracks could be decoded in WebAssembly,
+  but that means shipping a codec and keeping it in sync with the video. The
+  player says when the browser can't play a track.
+
 ## Extraction
 
 - **Our own Emscripten build of libarchive.** `libarchive.js` takes a single

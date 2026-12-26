@@ -31,18 +31,41 @@ many as a repair needs. Click **Download**.
 
 ### Watch a video
 
-Choose **Stream** beside an MP4, M4V, WebM or MKV file. Use the timeline or
-the ten-second buttons to seek. **Files** switches videos from the same NZB.
-**Back** closes the stream and keeps your download selection.
+Click **Stream** next to an MP4, M4V, WebM or MKV file. You don't need to
+download it first, and closing the player leaves your file selection as it was.
 
-Spool requests articles as needed, checks them and buffers them in memory on
-this device. The relay only forwards encrypted traffic. Seeking may use more
-provider data. Streaming needs a service worker and an idle download queue.
+If the NZB has more than one video, **Files** lists them and the next and
+previous buttons step through them. **Audio** and **Subtitles** appear when the
+file has tracks to choose from. Your choice carries over to the next video when
+it has a track in the same language.
 
-Your browser decodes the original tracks. MKV in particular may have missing
-audio or fail to play in Firefox or Safari. Try desktop Edge or Chrome, or
-download and open the file locally. Archived, obfuscated or damaged videos
-may need a full download for extraction, renaming or repair.
+| Key | Action |
+| --- | --- |
+| Space or K | Play or pause |
+| Left, Right | Back or forward 10 seconds |
+| Up, Down | Volume |
+| M | Mute |
+| F | Full screen |
+| N, P | Next or previous video |
+| Esc | Close the menu, then the player |
+
+Your browser plays the original video and sound. Spool doesn't convert them, so
+some files won't work everywhere:
+
+- MKV may not play in Firefox or Safari. Use Edge or Chrome on a computer.
+- Most browsers can't decode Dolby Digital, TrueHD or DTS. Those tracks are
+  greyed out under **Audio**, and Spool starts with one that works if there is
+  one. Edge can play some of them when Windows has the codec.
+- Text subtitles (SRT, ASS, WebVTT and MP4 text) work. ASS subtitles lose their
+  styling. Picture subtitles from discs (PGS, VobSub) can't be shown.
+
+Videos inside a RAR, 7z or zip have to be downloaded and extracted first. So do
+damaged videos that need a repair, and files with obfuscated names. You can't
+stream while a download is running.
+
+Articles are fetched as the video needs them, decoded on your device and kept in
+memory for a short time. Jumping around in a video can use more of your provider
+quota than its file size. The relay still sees only encrypted traffic.
 
 ## 3. Choose a folder
 

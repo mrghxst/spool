@@ -111,6 +111,7 @@ self.addEventListener('fetch', (e) => {
 
 export default defineConfig({
   base: './',
+  assetsInclude: ['**/*.mkv'], // test fixture
   plugins: [svelte(), csp(), serviceWorker()],
   worker: {
     format: 'es',

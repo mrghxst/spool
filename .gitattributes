@@ -3,6 +3,8 @@
 *.woff2 binary
 *.par2 binary
 *.bin binary
+*.mkv binary
+*.mp4 binary
 *.ico binary
 *.wasm binary
 *.7z binary

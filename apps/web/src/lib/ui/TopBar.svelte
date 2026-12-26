@@ -21,7 +21,9 @@
 
 <header class="bar">
   <div class="inner">
-    <a class="wordmark" href="./" aria-label="Spool home">spool</a>
+    <a class="wordmark" href="./" aria-label="Spool home">
+      <img src="./icon.svg" alt="" width="24" height="24" /><span>spool</span>
+    </a>
     <nav aria-label="Main">
       <button
         class="btn ghost relay"
@@ -99,11 +101,19 @@
     gap: 12px;
   }
   .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.05em;
     text-decoration: none;
     border-radius: 4px;
+  }
+  /* The icon is black: in the dark theme only its squares would show. */
+  .wordmark img {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--border);
   }
   nav {
     display: flex;
@@ -137,6 +147,12 @@
     .relay {
       width: 36px;
       padding: 0;
+    }
+  }
+  /* The icon and the name don't both fit next to full-size buttons. */
+  @media (max-width: 400px) {
+    .wordmark span {
+      display: none;
     }
   }
   @media (max-width: 359px) {

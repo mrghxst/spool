@@ -30,6 +30,13 @@ export function formatDuration(seconds: number): string {
   return `${h} h ${String(m % 60).padStart(2, '0')} min`;
 }
 
+/** Seconds -> "4:05", "1:02:03". */
+export function formatClock(seconds: number): string {
+  const s = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s % 60).padStart(2, '0')}`;
+}
+
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 }

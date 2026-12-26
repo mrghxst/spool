@@ -6,7 +6,7 @@ titleTemplate: Usenet in a browser tab
 hero:
   name: spool
   text: Usenet in a browser tab.
-  tagline: Drop in an .nzb and get the finished files. Downloading, yEnc decoding, PAR2 repair and extraction all run in the tab, with nothing to install.
+  tagline: Drop in an .nzb and get the finished files, or stream a video from it right away. Everything runs in the tab.
   actions:
     - theme: brand
       text: Open Spool
@@ -20,17 +20,17 @@ hero:
 
 features:
   - title: Nothing to install
-    details: A static web page. Works on locked-down laptops, including school ones. Installable as an app that opens .nzb files.
-  - title: End-to-end TLS
-    details: TLS runs inside the browser and ends at your provider. The relay only forwards encrypted bytes and can't read your password or what you download.
+    details: Spool is a web page, so it works on laptops where you can't install software. It has no accounts or analytics.
+  - title: Stream videos
+    details: Play MP4, WebM and MKV files without downloading them first. Switch between files, audio tracks and subtitles in the player.
+  - title: Encrypted to your provider
+    details: The TLS session starts in your browser and ends at your provider. The relay can't read your password or what you download.
   - title: Repair and extract
-    details: PAR2 verification and repair with only the recovery files it needs, then RAR, 7z and zip extraction and cleanup.
+    details: PAR2 checks and repairs the files, fetching only the recovery data it needs. RAR, 7z and zip archives are then unpacked.
   - title: Several providers
-    details: Providers in priority order. Missing articles are retried on the next one; backups connect only when needed.
+    details: Set the order they're used in. If one is missing an article, the next is asked. Backups connect only when needed.
   - title: Straight to your folder
-    details: In Chromium browsers, segments are written in place into the folder you choose, so large files never sit in memory.
-  - title: No accounts, no tracking
-    details: No analytics or third-party requests. Settings stay in your browser, and "Remember on this device" can be turned off.
+    details: Chromium browsers write into the folder you choose as data arrives, so large files don't fill up memory.
 ---
 
 <div class="hero-shot">

@@ -43,6 +43,20 @@ flowchart LR
   deobfuscation, extraction with libarchive (WASM, loaded only when needed),
   and cleanup.
 
+## Streaming a video
+
+The page opens its own net worker with up to four connections per provider and a
+24 MB article cache (`apps/web/src/lib/stream.ts`). The service worker answers
+the video element's range requests by asking the page for those bytes, and the
+page works out which article holds them.
+
+`apps/web/src/lib/core/tracks.ts` reads the track list from the MKV or MP4
+header. Browsers don't let a page choose an audio track, so Spool hides the
+others: it changes a few bytes of the header as they pass through, and the
+browser never sees those tracks. Nothing is remuxed or re-encoded. Text
+subtitles are picked out of the same bytes, by reading block headers and
+skipping over the video and audio.
+
 ## The engine (`crates/engine`)
 
 Sans-IO Rust that never touches sockets or files, so it runs the same way in

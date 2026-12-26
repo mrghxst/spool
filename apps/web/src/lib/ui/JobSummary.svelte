@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatBytes, plural } from '../core/format';
   import { app, canPickFolder } from '../state.svelte';
-  import Player from './Player.svelte';
+  import Icon from './Icon.svelte';
   import type { JobSummary } from '../types';
 
   let { summary }: { summary: JobSummary } = $props();
@@ -66,7 +66,7 @@
           </label>
           {#if videos.includes(f)}
             <button class="btn play" disabled={!app.hasProviders || !!app.activeJob}
-              aria-label={`Stream ${f.name}`} onclick={() => playing = f.idx}>▷ Stream</button>
+              aria-label={`Stream ${f.name}`} onclick={() => playing = f.idx}><Icon name="play" size={12} />Stream</button>
           {:else}
             <span class="kind small muted">{kindLabel[f.kind]}</span>
           {/if}
@@ -81,7 +81,9 @@
     <p class="small muted">MKV may not play in Firefox or Safari. Try desktop Edge or Chrome.</p>
   {/if}
   {#if playing !== null}
-    <Player jobId={summary.id} {videos} initial={playing} close={() => playing = null} />
+    {#await import('./Player.svelte') then { default: Player }}
+      <Player jobId={summary.id} {videos} initial={playing} close={() => playing = null} />
+    {/await}
   {/if}
   <div class="actions">
     <button class="btn" onclick={() => app.discardPending()}>Discard</button>

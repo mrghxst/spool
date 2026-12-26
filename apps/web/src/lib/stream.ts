@@ -1,4 +1,5 @@
 import { tunnelUrl } from './core/relay';
+import { probe, type Cue } from './core/tracks';
 import type { Provider } from './types';
 import type { FromNet, ToNet } from './workers/protocol';
 
@@ -84,7 +85,8 @@ function pool(provider: Provider, relay: string, testCa: Uint8Array | null) {
 }
 
 export async function stream(ids: string[], extension: string, providers: Provider[], relay: string,
-  testCa: Uint8Array | null, signal: AbortSignal, fail: (message: string) => void) {
+  testCa: Uint8Array | null, signal: AbortSignal, fail: (message: string) => void,
+  cue: (cue: Cue) => void) {
   signal.throwIfAborted();
   if (!ids.length || !providers.length) throw new Error('No articles or providers available.');
   const pools = new Map<Provider, ReturnType<typeof pool>>();
@@ -155,11 +157,42 @@ export async function stream(ids: string[], extension: string, providers: Provid
     }
     throw new Error('Missing video data. Download for repair.');
   }
+  async function readAll(start: number, end: number) {
+    const out = new Uint8Array(end - start);
+    for (let at = start; at < end;) {
+      const data = new Uint8Array(await read(at, end - 1));
+      out.set(data, at - start);
+      at += data.length;
+    }
+    return out;
+  }
+
+  const probeAudio = document.createElement('audio');
+  const media = await probe(readAll, size, extension, mime => probeAudio.canPlayType(mime) !== '').catch(e => {
+    // Playback can still work without track details.
+    signal.throwIfAborted();
+    console.warn('Could not read the track list:', e);
+    return null;
+  });
+
   navigator.serviceWorker.addEventListener('message', async e => {
-    if (e.data?.playback !== url.href || !e.ports[0]) return;
+    if (!e.data?.playback || !e.ports[0]) return;
+    const requested = new URL(e.data.playback);
+    if (requested.pathname !== url.pathname) return;
     const port = e.ports[0];
     try {
-      const data = await read(e.data.start, e.data.end);
+      const { start, end } = e.data as { start: number; end: number };
+      const data = await read(start, end);
+      const bytes = new Uint8Array(data);
+      void media?.feed(start, bytes).then(cues => { if (!signal.aborted) cues.forEach(cue); });
+      const audio = Number(requested.searchParams.get('audio'));
+      for (const edit of media?.edits ?? []) {
+        if (!audio || edit.chosen !== (edit.track === audio)) continue;
+        edit.bytes.forEach((byte, i) => {
+          const at = edit.at + i - start;
+          if (at >= 0 && at < bytes.length) bytes[at] = byte;
+        });
+      }
       port.postMessage(data, [data]);
     } catch (err) {
       port.postMessage(null);
@@ -168,5 +201,9 @@ export async function stream(ids: string[], extension: string, providers: Provid
       port.close();
     }
   }, { signal });
-  return url.href;
+  return {
+    tracks: media?.tracks ?? [],
+    /** The video's address, with every audio track except this one hidden. */
+    src: (audio?: number) => url.href + (audio ? '&audio=' + audio : ''),
+  };
 }

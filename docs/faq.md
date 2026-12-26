@@ -40,6 +40,19 @@ in Chromium. Your connection and your relay's are usually the limit. See
 Not yet. A download needs the tab to
 stay open; Spool asks before you leave.
 
+## Why does a video play without sound?
+
+Your browser probably can't decode the audio. Dolby Digital, TrueHD and DTS are
+common in MKV files, and most browsers don't support them. If the file has
+another audio track, pick it under **Audio** in the player. Otherwise try Edge,
+or download the file and open it in a desktop player such as VLC or mpv.
+
+## Why can't I stream a file?
+
+Spool can stream MP4, M4V, WebM and MKV files that are posted as they are.
+Videos inside RAR, 7z or zip archives, which is how many are posted, have to be
+downloaded and extracted first.
+
 ## Encrypted archives?
 
 Spool can't decrypt RAR or encrypted 7z/zip in the

@@ -128,8 +128,26 @@
   border: 1px solid var(--vp-c-divider);
 }
 
+.VPFeature .title {
+  font-size: 18px;
+}
+
+.VPFeature .details {
+  text-wrap: pretty;
+}
+
+.vp-doc :is(p, li) {
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+
 .vp-doc a {
   text-underline-offset: 3px;
+}
+
+.VPHero .text,
+.VPHero .tagline {
+  text-wrap: balance;
 }
 
 /* The hero screenshot, one per theme. */

@@ -110,3 +110,28 @@ for (const theme of ['dark', 'light'] as const) {
     });
   });
 }
+
+for (const [size, viewport] of [['desktop', { width: 1280, height: 760 }], ['mobile', { width: 360, height: 740 }]] as const) {
+  test(`player (${size})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page);
+    await addProvider(page, { port: PORTS.full, name: 'Primary' });
+    await page.locator('input[type=file][accept*=nzb]').setInputFiles(join(WORK, 'mock', 'video.nzb'));
+    await shot(page, `player-${size}-1-summary`);
+    await page.getByRole('button', { name: 'Stream 02.mkv' }).click();
+    await page.getByRole('button', { name: 'Subtitles' }).click();
+    await shot(page, `player-${size}-2-subtitles`);
+    await page.getByRole('region', { name: 'Subtitles' }).getByRole('button', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'Audio' }).click();
+    await shot(page, `player-${size}-3-audio`);
+    await page.getByRole('button', { name: 'Files' }).click();
+    await shot(page, `player-${size}-4-files`);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('k');
+    await page.getByRole('slider', { name: 'Position' }).hover();
+    await shot(page, `player-${size}-5-paused`);
+    await page.keyboard.press('k');
+    await expect(page.locator('.player.bars')).toHaveCount(0);
+    await shot(page, `player-${size}-6-playing`);
+  });
+}

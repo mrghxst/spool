@@ -60,10 +60,27 @@ if command -v rar >/dev/null; then
   echo "rar fixtures created"
 fi
 
+# Videos: a plain WebM, an MKV and an MP4 with two audio tracks (a low and a
+# high tone, so a test can hear which one plays) and subtitles. The MKV also
+# has AC-3, which Chromium can't decode.
 mkdir -p "$W/fixtures/video"
-ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 25 -c:v libvpx -b:v 400k -g 15 "$W/fixtures/video/01.webm"
-ffmpeg -loglevel error -i "$W/fixtures/video/01.webm" -c copy "$W/fixtures/video/02.mkv"
-ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 8 -c:v libvpx-vp9 -speed 8 -threads 2 "$W/fixtures/video/03.mp4"
+cat > "$W/subs.srt" <<'SRT'
+1
+00:00:00,500 --> 00:00:20,000
+<i>First</i> line
+
+2
+00:00:20,000 --> 00:00:25,000
+Second line
+SRT
+V="$W/fixtures/video"
+LANGS=(-metadata:s:a:0 language=eng -metadata:s:a:1 language=ger -metadata:s:s:0 language=eng)
+ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -t 25 -c:v libvpx -b:v 400k -g 15 "$V/01.webm"
+ffmpeg -loglevel error -i "$V/01.webm" -f lavfi -t 25 -i sine=300 -f lavfi -t 25 -i sine=3000 -i "$W/subs.srt" \
+  -map 0:v -map 1:a -map 2:a -map 1:a -map 3 -map 3 "${LANGS[@]}" -metadata:s:a:2 language=fre -metadata:s:s:1 language=fre \
+  -c:v copy -c:a libopus -c:a:2 ac3 -c:s:0 srt -c:s:1 ass "$V/02.mkv"
+ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:rate=15 -f lavfi -i sine=300 -f lavfi -i sine=3000 -i "$W/subs.srt" \
+  -map 0:v -map 1:a -map 2:a -map 3 "${LANGS[@]}" -t 25 -c:v libvpx-vp9 -speed 8 -threads 2 -c:a libopus -c:s mov_text "$V/03.mp4"
 
 # mock-nntp config: one job per fixture folder, four providers.
 python3 - "$W" <<'PY'

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, formatDuration, plural, SpeedMeter } from './format';
+import { formatBytes, formatClock, formatDuration, plural, SpeedMeter } from './format';
 
 describe('format', () => {
+  it('formats clock times', () => {
+    expect([0, 65.9, 3723, NaN].map(formatClock)).toEqual(['0:00', '1:05', '1:02:03', '0:00']);
+  });
   it('formats bytes', () => {
     expect(formatBytes(0)).toBe('0 B');
     expect(formatBytes(999)).toBe('999 B');
